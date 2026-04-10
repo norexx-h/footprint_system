@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.footprint.dao.PersonnelDao">
+    <!-- 基础字段 -->
+    <sql id="Base_Column_List">
+        id, name, id_number, gender, birth_date, ethnicity, address, contact_phone, created_at, updated_at
+    </sql>
+
+    <!-- 新增人员信息 -->
+    <insert id="insert" parameterType="com.footprint.model.Personnel" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO personnel (
+            name, id_number, gender, birth_date, ethnicity, address, contact_phone
+        ) VALUES (
+            #{name}, #{idNumber}, #{gender}, #{birthDate}, #{ethnicity}, #{address}, #{contactPhone}
+        )
+    </insert>
+
+    <!-- 根据ID查询人员信息 -->
+    <select id="selectById" parameterType="java.lang.Integer" resultType="com.footprint.model.Personnel">
+        SELECT
+        <include refid="Base_Column_List" />
+        FROM personnel
+        WHERE id = #{id}
+    </select>
+
+    <!-- 根据身份证号查询人员信息 -->
+    <select id="selectByIdNumber" parameterType="java.lang.String" resultType="com.footprint.model.Personnel">
+        SELECT
+        <include refid="Base_Column_List" />
+        FROM personnel
+        WHERE id_number = #{idNumber}
+    </select>
+
+    <!-- 更新人员信息 -->
+    <update id="update" parameterType="com.footprint.model.Personnel">
+        UPDATE personnel
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="idNumber != null">id_number = #{idNumber},</if>
+            <if test="gender != null">gender = #{gender},</if>
+            <if test="birthDate != null">birth_date = #{birthDate},</if>
+            <if test="ethnicity != null">ethnicity = #{ethnicity},</if>
+            <if test="address != null">address = #{address},</if>
+            <if test="contactPhone != null">contact_phone = #{contactPhone},</if>
+            updated_at = CURRENT_TIMESTAMP
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 根据ID删除人员信息 -->
+    <delete id="deleteById" parameterType="java.lang.Integer">
+        DELETE FROM personnel
+        WHERE id = #{id}
+    </delete>
+
+    <!-- 批量删除人员信息 -->
+    <delete id="batchDelete" parameterType="java.util.List">
+        DELETE FROM personnel
+        WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <!-- 分页查询人员信息 -->
+    <select id="selectByPage" parameterType="java.util.Map" resultType="com.footprint.model.Personnel">
+        SELECT
+        <include refid="Base_Column_List" />
+        FROM personnel
+        <where>
+            <if test="name != null and name != ''">
+                AND name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="idNumber != null and idNumber != ''">
+                AND id_number LIKE CONCAT('%', #{idNumber}, '%')
+            </if>
+            <if test="gender != null">
+                AND gender = #{gender}
+            </if>
+            <if test="startDate != null and startDate != ''">
+                AND birth_date >= #{startDate}
+            </if>
+            <if test="endDate != null and endDate != ''">
+                AND birth_date <= #{endDate}
+            </if>
+        </where>
+        ORDER BY id DESC
+        LIMIT #{start}, #{limit}
+    </select>
+
+    <!-- 查询人员信息总数 -->
+    <select id="count" parameterType="java.util.Map" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM personnel
+        <where>
+            <if test="name != null and name != ''">
+                AND name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="idNumber != null and idNumber != ''">
+                AND id_number LIKE CONCAT('%', #{idNumber}, '%')
+            </if>
+            <if test="gender != null">
+                AND gender = #{gender}
+            </if>
+            <if test="startDate != null and startDate != ''">
+                AND birth_date >= #{startDate}
+            </if>
+            <if test="endDate != null and endDate != ''">
+                AND birth_date <= #{endDate}
+            </if>
+        </where>
+    </select>
+
+    <!-- 批量导入人员信息 -->
+    <insert id="batchInsert" parameterType="java.util.List">
+        INSERT INTO personnel (
+            name, id_number, gender, birth_date, ethnicity, address, contact_phone
+        ) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.name}, #{item.idNumber}, #{item.gender}, #{item.birthDate}, 
+                #{item.ethnicity}, #{item.address}, #{item.contactPhone}
+            )
+        </foreach>
+    </insert>
+</mapper>

@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.footprint.dao.FootprintRecordDao">
+    <!-- 基础字段 -->
+    <sql id="Base_Column_List">
+        id, personnel_id, collect_time, collect_location, collector, 
+        left_foot_image_path, right_foot_image_path, remark, created_at, updated_at
+    </sql>
+
+    <!-- 新增足迹采集记录 -->
+    <insert id="insert" parameterType="com.footprint.model.FootprintRecord" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO footprint_record (
+            personnel_id, collect_time, collect_location, collector, 
+            left_foot_image_path, right_foot_image_path, remark
+        ) VALUES (
+            #{personnelId}, #{collectTime}, #{collectLocation}, #{collector}, 
+            #{leftFootImagePath}, #{rightFootImagePath}, #{remark}
+        )
+    </insert>
+
+    <!-- 根据ID查询足迹采集记录 -->
+    <select id="selectById" parameterType="java.lang.Integer" resultType="com.footprint.model.FootprintRecord">
+        SELECT
+        <include refid="Base_Column_List" />
+        FROM footprint_record
+        WHERE id = #{id}
+    </select>
+
+    <!-- 更新足迹采集记录 -->
+    <update id="update" parameterType="com.footprint.model.FootprintRecord">
+        UPDATE footprint_record
+        <set>
+            <if test="personnelId != null">personnel_id = #{personnelId},</if>
+            <if test="collectTime != null">collect_time = #{collectTime},</if>
+            <if test="collectLocation != null">collect_location = #{collectLocation},</if>
+            <if test="collector != null">collector = #{collector},</if>
+            <if test="leftFootImagePath != null">left_foot_image_path = #{leftFootImagePath},</if>
+            <if test="rightFootImagePath != null">right_foot_image_path = #{rightFootImagePath},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            updated_at = CURRENT_TIMESTAMP
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 根据ID删除足迹采集记录 -->
+    <delete id="deleteById" parameterType="java.lang.Integer">
+        DELETE FROM footprint_record
+        WHERE id = #{id}
+    </delete>
+
+    <!-- 批量删除足迹采集记录 -->
+    <delete id="batchDelete" parameterType="java.util.List">
+        DELETE FROM footprint_record
+        WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <!-- 分页查询足迹采集记录 -->
+    <select id="selectByPage" parameterType="java.util.Map" resultType="com.footprint.model.FootprintRecord">
+        SELECT
+        <include refid="Base_Column_List" />
+        FROM footprint_record
+        <where>
+            <if test="personnelId != null">
+                AND personnel_id = #{personnelId}
+            </if>
+            <if test="startTime != null and startTime != ''">
+                AND collect_time >= #{startTime}
+            </if>
+            <if test="endTime != null and endTime != ''">
+                AND collect_time <= #{endTime}
+            </if>
+            <if test="collectLocation != null and collectLocation != ''">
+                AND collect_location LIKE CONCAT('%', #{collectLocation}, '%')
+            </if>
+            <if test="collector != null and collector != ''">
+                AND collector LIKE CONCAT('%', #{collector}, '%')
+            </if>
+        </where>
+        ORDER BY id DESC
+        LIMIT #{start}, #{limit}
+    </select>
+
+    <!-- 查询足迹采集记录总数 -->
+    <select id="count" parameterType="java.util.Map" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM footprint_record
+        <where>
+            <if test="personnelId != null">
+                AND personnel_id = #{personnelId}
+            </if>
+            <if test="startTime != null and startTime != ''">
+                AND collect_time >= #{startTime}
+            </if>
+            <if test="endTime != null and endTime != ''">
+                AND collect_time <= #{endTime}
+            </if>
+            <if test="collectLocation != null and collectLocation != ''">
+                AND collect_location LIKE CONCAT('%', #{collectLocation}, '%')
+            </if>
+            <if test="collector != null and collector != ''">
+                AND collector LIKE CONCAT('%', #{collector}, '%')
+            </if>
+        </where>
+    </select>
+
+    <!-- 根据人员ID查询足迹采集记录 -->
+    <select id="selectByPersonnelId" parameterType="java.lang.Integer" resultType="com.footprint.model.FootprintRecord">
+        SELECT
+        <include refid="Base_Column_List" />
+        FROM footprint_record
+        WHERE personnel_id = #{personnelId}
+        ORDER BY collect_time DESC
+    </select>
+
+    <!-- 统计指定时间范围内的采集数量 -->
+    <select id="countByTimeRange" parameterType="java.util.Map" resultType="java.util.Map">
+        SELECT
+            DATE_FORMAT(collect_time, '%Y-%m-%d') AS date,
+            COUNT(*) AS count
+        FROM footprint_record
+        <where>
+            <if test="startTime != null and startTime != ''">
+                AND collect_time >= #{startTime}
+            </if>
+            <if test="endTime != null and endTime != ''">
+                AND collect_time <= #{endTime}
+            </if>
+        </where>
+        GROUP BY DATE_FORMAT(collect_time, '%Y-%m-%d')
+        ORDER BY date
+    </select>
+
+    <!-- 统计各地区的采集数量 -->
+    <select id="countByLocation" parameterType="java.util.Map" resultType="java.util.Map">
+        SELECT
+            collect_location AS location,
+            COUNT(*) AS count
+        FROM footprint_record
+        WHERE collect_location IS NOT NULL AND collect_location != ''
+        GROUP BY collect_location
+        ORDER BY count DESC
+    </select>
+</mapper>
